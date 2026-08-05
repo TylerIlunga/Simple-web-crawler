@@ -1,0 +1,21 @@
+{
+  "name": "simple-web-crawler",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Simple web crawlers (v1 and v2) in Node.js and Rust",
+  "main": "crawl_v2.js",
+  "scripts": {
+    "crawl": "node crawl.js",
+    "crawl:v2": "node crawl_v2.js",
+    "test": "node --test test.js"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "normalize-url": "^9.0.1",
+    "p-limit": "^7.3.1",
+    "robots-parser": "^3.0.1"
+  }
+}
