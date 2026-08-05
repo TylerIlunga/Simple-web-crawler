@@ -1,6 +1,8 @@
-# Developed using node v14.9.0 (npm v6.14.11) and rustc 1.52.1
+# Simple web crawler
 
-> **v2 crawlers** (`crawl_v2.js`, `src/main_v2.rs`) require Node >= 20.19 and Rust >= 1.85. See the [v2 section](#v2-crawlers) below.
+v1 crawlers (`crawl.js`, `src/main.rs`) were developed using node v14.9.0 (npm v6.14.11) and rustc 1.52.1.
+
+> **v2 crawlers** (`crawl_v2.js`, `src/main_v2.rs`) require Node >= 20.19 and Rust >= 1.85. See the [v2 section](#v2-crawlers) below, and [benchmarks](#v2-benchmarks) comparing the two.
 
 ### To run the crawler
 
@@ -117,3 +119,17 @@ npm test
 ```
 cargo test
 ```
+
+### v2 benchmarks
+
+Both v2 crawlers were run **concurrently for 5 minutes** from the same seed (`https://devurls.com`) with identical settings (concurrency = 2× CPU parallelism, 10s timeouts), sampling CPU/RSS every 5 seconds. Full report: [`benchmark_results.txt`](./benchmark_results.txt).
+
+|                       | Node.js v2 (`crawl_v2.js`) | Rust v2 (`web_crawler_v2`, release) |
+| --------------------- | -------------------------- | ----------------------------------- |
+| Pages crawled         | 4,019 (785/min)            | 6,253 (1,222/min)                   |
+| Request success rate  | 79.9%                      | 73.7%                               |
+| Distinct domains      | 695                        | 997                                 |
+| CPU (avg / peak)      | 51% / 196%                 | 10% / 53%                           |
+| Memory RSS peak       | 601 MB                     | 92 MB                               |
+
+Rust crawled ~1.6× more pages at ~5× less CPU and ~6.5× less memory. Caveats: the two crawlers competed for the same network bandwidth, and the Node crawler honors robots.txt by default (487 pages skipped), which accounts for part of the gap.
