@@ -1,0 +1,85 @@
+================================================================================
+ SIMPLE WEB CRAWLER — v2 BENCHMARK RESULTS
+================================================================================
+Date:           2026-08-04 23:11:57 -> 23:17:04 (307s wall clock)
+Seed:           https://devurls.com   (same seed for both, run concurrently)
+Budget:         MAX_PAGES=1000000 (unbounded for this window), 10s request timeout
+Contenders:     crawl_v2.js  (v20.20.0, fetch + cheerio + p-limit)
+                web_crawler_v2  (rustc 1.86.0 (05f9846f8 2025-03-31) (Homebrew), release build, reqwest + scraper + futures)
+Machine:        macOS (Darwin 25.5.0), both crawlers running simultaneously
+Stop method:    SIGTERM after 300s (both were mid-crawl; Rust's BufWriter may
+                drop up to ~8KB of buffered file output on kill — counts below
+                use the crawl logs as source of truth)
+
+================================================================================
+ SUMMARY
+================================================================================
+                          Node.js v2        Rust v2
+Pages crawled             4019              6253
+Pages/min                 785.5             1222.1
+Failed requests           1009              2234
+Unique URLs collected     4019              6250
+Distinct domains          695               997
+CPU avg                   51.2              9.8
+Memory peak (MB)          600.7             91.5
+
+Verdict: Rust crawled 1.6x more pages in the same 5 minutes.
+URL overlap between the two crawls: 3434 URLs collected by both.
+
+================================================================================
+ DETAIL
+================================================================================
+--- Node.js — crawl_v2.js ---
+Pages crawled:            4019
+Requests failed:          1009  (success rate 79.9%)
+Skipped by robots.txt:    487
+Throughput:               785.5 pages/min  (13.09 pages/sec)
+URLs written to file:     4019  (4019 unique, 233.0 KB)
+Distinct domains visited: 695
+CPU (avg / peak):         51.2% / 196.2%  (60 samples @ 5s)
+Memory RSS (avg / peak):  308.6 MB / 600.7 MB
+
+Top 10 domains crawled:
+    579  jvns.ca
+    517  blog.cloudflare.com
+    214  github.com
+    210  alistapart.com
+    190  www.joelonsoftware.com
+    102  www.aikido.dev
+     93  blog.codinghorror.com
+     91  en.wikipedia.org
+     90  www.backblaze.com
+     77  www.youtube.com
+
+--- Rust — web_crawler_v2 (release) ---
+Pages crawled:            6253
+Requests failed:          2234  (success rate 73.7%)
+Throughput:               1222.1 pages/min  (20.37 pages/sec)
+URLs written to file:     6250  (6250 unique, 374.2 KB)
+Distinct domains visited: 997
+CPU (avg / peak):         9.8% / 53.4%  (60 samples @ 5s)
+Memory RSS (avg / peak):  44.1 MB / 91.5 MB
+
+Top 10 domains crawled:
+    810  github.com
+    632  jvns.ca
+    623  blog.cloudflare.com
+    516  hackernoon.com
+    257  alistapart.com
+    190  www.joelonsoftware.com
+    117  css-tricks.com
+    113  lambda-the-ultimate.org
+    112  smashingmagazine.com
+    102  www.aikido.dev
+
+================================================================================
+ NOTES
+================================================================================
+- Both crawlers ran concurrently on the same machine/network, so they competed
+  for bandwidth; treat throughput as comparative, not absolute.
+- Both use the same defaults: concurrency = 2x CPU parallelism, 10s timeouts,
+  same asset-extension filtering and URL normalization rules.
+- Differences in crawl paths are expected: BFS ordering diverges as soon as
+  response timings differ, and the Node crawler also honors robots.txt
+  (RESPECT_ROBOTS=true by default), which the Rust v2 does not implement.
+- CPU% is per-process as reported by ps (100% = one core).

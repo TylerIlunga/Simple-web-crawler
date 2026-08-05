@@ -1,14 +1,36 @@
 [package]
 name = "web_crawler"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["Tyler Ilunga <tylerilunga1@gmail.com>"]
-edition = "2018"
+edition = "2024"
+# keep plain `cargo run` running the v1 crawler, as documented in the README
+default-run = "web_crawler"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+[[bin]]
+name = "web_crawler"
+path = "src/main.rs"
+
+[[bin]]
+name = "web_crawler_v2"
+path = "src/main_v2.rs"
+
 [dependencies]
-reqwest = { version = "0.11", features = ["blocking"] }
-tokio = { version = "1", features = ["full"] }
-lazy_static = "1.4.0"
-regex = "1.5.4"
-num_cpus = "1.13.0"
+# Shared / v1 (src/main.rs) dependencies — versions bumped, v1 code untouched
+reqwest = { version = "0.13", features = ["blocking"] }
+tokio = { version = "1.53", features = ["rt-multi-thread", "macros"] }
+lazy_static = "1.5"
+regex = "1.13"
+num_cpus = "1.17"
+# v2 (src/main_v2.rs) additions
+anyhow = "1.0"
+futures = "0.3"
+# 0.27 (latest) needs rustc >= 1.88 (let-chains); 0.23 is the newest that
+# builds on the rustc 1.86 installed here — same API for our usage
+scraper = "0.23"
+url = "2.5"
+
+[dev-dependencies]
+# The integration test (tests/test.rs) runs a fixture HTTP server on a local socket
+tokio = { version = "1.53", features = ["net", "io-util"] }

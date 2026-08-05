@@ -1,2 +1,2 @@
 clean:
-	rm *.txt; touch sites.txt
+	rm -f sites.txt output.txt logs.txt; touch sites.txt
