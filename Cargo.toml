@@ -3,6 +3,8 @@ name = "web_crawler"
 version = "0.2.0"
 authors = ["Tyler Ilunga <tylerilunga1@gmail.com>"]
 edition = "2024"
+# keep plain `cargo run` running the v1 crawler, as documented in the README
+default-run = "web_crawler"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
