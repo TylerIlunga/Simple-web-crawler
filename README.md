@@ -106,18 +106,30 @@ cargo run --bin web_crawler_v2
 | `RESPECT_ROBOTS` | `true` | Node only; set `false` to skip robots.txt checks |
 | `DISABLE_LOGGING` | `false` | set `true` for quiet mode |
 
-### Run the tests
+### Run the v2 tests
 
-- Node.js (tests `crawl_v2.js` against a local fixture server)
+Both suites run unit tests plus an end-to-end crawl against a local fixture HTTP server — no external network access needed.
+
+- Node.js — `test.js` tests `crawl_v2.js` with the built-in `node:test` runner (requires `npm install` first)
 
 ```
+npm install
 npm test
 ```
 
-- Rust (tests `src/main_v2.rs` against a local fixture server)
+(equivalent: `node --test test.js`)
+
+- Rust — `tests/test.rs` tests `src/main_v2.rs`
 
 ```
 cargo test
+```
+
+To run a single suite or test by name:
+
+```
+node --test --test-name-pattern="end to end" test.js
+cargo test crawls_a_local_site_end_to_end
 ```
 
 ### v2 benchmarks
